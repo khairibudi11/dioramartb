@@ -8,7 +8,7 @@
     <style>
         body { margin: 0; overflow: hidden; background: #000; font-family: 'Arial', sans-serif; }
         
-        /* Kontrol UI di Layar PID */
+        /* Kontrol UI */
         #ui-layer {
             position: absolute; bottom: 30px; left: 50%;
             transform: translateX(-50%);
@@ -27,8 +27,8 @@
 
         #info-text {
             position: absolute; top: 20px; width: 100%; text-align: center;
-            color: #fff; text-shadow: 0 0 10px rgba(255,0,0,0.8);
-            font-size: 1.5rem; pointer-events: none;
+            color: #fff; text-shadow: 0 0 10px rgba(0,0,0,0.8);
+            font-size: 1.5rem; pointer-events: none; z-index: 100; font-weight: bold;
         }
     </style>
 </head>
@@ -49,14 +49,17 @@
 
         function setup() {
             createCanvas(windowWidth, windowHeight);
-            sunX = width + 100; // Mulai dari Timur (kanan)
+            sunX = width + 200; // Matahari bersembunyi di luar layar sebelah Timur (kanan)
+            
+            // Membuat bintang-bintang
             for (let i = 0; i < 200; i++) {
-                stars.push({ x: random(width), y: random(height), size: random(1, 3) });
+                stars.push({ x: random(width), y: random(height), size: random(1, 3.5) });
             }
         }
 
         function draw() {
-            background(isKiamat ? 20 : 0); // Langit jadi agak merah/gelap saat kiamat
+            // Langit malam (sedikit merah menyala jika mode kiamat aktif)
+            background(isKiamat ? 40 : 10); 
 
             // 1. Gambar Bintang
             fill(255);
@@ -64,46 +67,59 @@
             stars.forEach(s => {
                 circle(s.x, s.y, s.size);
                 if(isKiamat) { 
-                    s.y += random(5, 15); // Efek bintang berjatuhan
+                    s.y += random(3, 10); // Efek bintang berjatuhan lebih cepat
                     if(s.y > height) s.y = -10;
                 }
             });
 
             // 2. Logika Matahari
-            let targetSunX = isKiamat ? 150 : width - 150;
-            sunX = lerp(sunX, targetSunX, 0.05); // Gerakan halus matahari
+            // Jika normal, matahari di Kanan (Timur). Jika Kiamat, pindah ke Kiri (Barat).
+            let targetSunX = isKiamat ? width * 0.2 : width * 0.8; 
+            sunX = lerp(sunX, targetSunX, 0.03); // Gerakan animasi transisi yang halus
+            let sunY = height * 0.4; // Tinggi matahari di langit
             
-            // Cahaya Matahari (Glow)
-            fill(255, 200, 0, 50);
-            circle(sunX, height/3, 120);
+            // Efek Cahaya Matahari (Glow)
+            fill(255, 200, 0, 70);
+            circle(sunX, sunY, 160);
             fill(255, 255, 0);
-            circle(sunX, height/3, 80);
+            circle(sunX, sunY, 100);
 
-            // 3. Gambar Bumi (Lanskap bawah)
+            // 3. Gambar Bumi (Lanskap bawah - SUDAH DIPERBAIKI)
             push();
-            translate(width/2, height + 200);
+            // Posisikan pusat bumi HAUH ke bawah layar, agar yang terlihat hanya lengkungan atasnya saja
+            translate(width / 2, height + (width * 0.8)); 
             rotate(earthAngle);
             
-            // Tanah/Lautan
-            fill(isKiamat ? '#4a3728' : '#1a73e8'); 
-            circle(0, 0, width * 1.5);
+            // Tanah/Lautan (Warna biru lautan, berubah jadi coklat gersang saat kiamat)
+            fill(isKiamat ? '#5d4037' : '#1a73e8'); 
+            circle(0, 0, width * 2);
             
-            // Efek Rotasi
-            earthAngle += isKiamat ? -0.002 : 0.002;
+            // Efek Rotasi bumi (berputar terbalik jika kiamat)
+            earthAngle += isKiamat ? -0.001 : 0.001;
             pop();
 
+            // 4. Teks Peringatan Muncul di Tengah Layar
             if(isKiamat) {
-                fill(255, 0, 0);
-                textSize(32);
+                fill(255, 50, 50);
+                textSize(min(width * 0.04, 40)); // Ukuran teks menyesuaikan layar
                 textAlign(CENTER);
-                text("PERINGATAN: PINTU TOUBAT TELAH TERTUTUP", width/2, height/2);
+                text("PERINGATAN: PINTU TAUBAT TELAH TERTUTUP", width/2, height/2 - 50);
             }
         }
 
-        function mulaiSimulasi() { isKiamat = true; }
-        function resetSimulasi() { isKiamat = false; }
+        function mulaiSimulasi() { 
+            isKiamat = true; 
+        }
+        
+        function resetSimulasi() { 
+            isKiamat = false; 
+            sunX = width + 200; // Kembalikan matahari ke luar layar kanan saat di-reset
+        }
 
-        function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+        // Pastikan canvas menyesuaikan ukuran otomatis jika layar berubah
+        function windowResized() { 
+            resizeCanvas(windowWidth, windowHeight); 
+        }
     </script>
 </body>
 </html>
