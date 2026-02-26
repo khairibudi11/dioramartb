@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Diorama PAI - Tanda Kiamat</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background: #000; font-family: 'Arial', sans-serif; }
+        
+        /* Kontrol UI di Layar PID */
+        #ui-layer {
+            position: absolute; bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 20px; z-index: 100;
+        }
+
+        .btn {
+            padding: 15px 30px; font-size: 1.2rem; font-weight: bold;
+            color: white; border: none; border-radius: 50px;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .btn-kiamat { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+        .btn-reset { background: linear-gradient(45deg, #1d2b64, #f8cdda); }
+        .btn:active { transform: scale(0.95); }
+
+        #info-text {
+            position: absolute; top: 20px; width: 100%; text-align: center;
+            color: #fff; text-shadow: 0 0 10px rgba(255,0,0,0.8);
+            font-size: 1.5rem; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info-text">DIORAMA INTERAKTIF: TANDA-TANDA HARI KIAMAT</div>
+    
+    <div id="ui-layer">
+        <button class="btn btn-kiamat" onclick="mulaiSimulasi()">MATAHARI DARI BARAT</button>
+        <button class="btn btn-reset" onclick="resetSimulasi()">RESET ALAM</button>
+    </div>
+
+    <script>
+        let isKiamat = false;
+        let stars = [];
+        let earthAngle = 0;
+        let sunX;
+
+        function setup() {
+            createCanvas(windowWidth, windowHeight);
+            sunX = width + 100; // Mulai dari Timur (kanan)
+            for (let i = 0; i < 200; i++) {
+                stars.push({ x: random(width), y: random(height), size: random(1, 3) });
+            }
+        }
+
+        function draw() {
+            background(isKiamat ? 20 : 0); // Langit jadi agak merah/gelap saat kiamat
+
+            // 1. Gambar Bintang
+            fill(255);
+            noStroke();
+            stars.forEach(s => {
+                circle(s.x, s.y, s.size);
+                if(isKiamat) { 
+                    s.y += random(5, 15); // Efek bintang berjatuhan
+                    if(s.y > height) s.y = -10;
+                }
+            });
+
+            // 2. Logika Matahari
+            let targetSunX = isKiamat ? 150 : width - 150;
+            sunX = lerp(sunX, targetSunX, 0.05); // Gerakan halus matahari
+            
+            // Cahaya Matahari (Glow)
+            fill(255, 200, 0, 50);
+            circle(sunX, height/3, 120);
+            fill(255, 255, 0);
+            circle(sunX, height/3, 80);
+
+            // 3. Gambar Bumi (Lanskap bawah)
+            push();
+            translate(width/2, height + 200);
+            rotate(earthAngle);
+            
+            // Tanah/Lautan
+            fill(isKiamat ? '#4a3728' : '#1a73e8'); 
+            circle(0, 0, width * 1.5);
+            
+            // Efek Rotasi
+            earthAngle += isKiamat ? -0.002 : 0.002;
+            pop();
+
+            if(isKiamat) {
+                fill(255, 0, 0);
+                textSize(32);
+                textAlign(CENTER);
+                text("PERINGATAN: PINTU TOUBAT TELAH TERTUTUP", width/2, height/2);
+            }
+        }
+
+        function mulaiSimulasi() { isKiamat = true; }
+        function resetSimulasi() { isKiamat = false; }
+
+        function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+    </script>
+</body>
+</html>
